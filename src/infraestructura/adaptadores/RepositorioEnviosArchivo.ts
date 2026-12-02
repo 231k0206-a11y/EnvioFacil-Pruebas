@@ -1,36 +1,33 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import type { Envio } from '../../dominio/Envio.ts';
-import type {
-  EnvioGuardado,
-  RepositorioDeEnvios,
-} from '../../dominio/RepositorioDeEnvios.ts';
+import type { EnvioGuardado, RepositorioDeEnvios } from '../../dominio/puertos/RepositorioDeEnvios.ts';
+import { write } from 'node:fs';
 
 export class RepositorioEnviosArchivo implements RepositorioDeEnvios {
-  readonly rutaArchivo: string;
+  private rutaArchivo: string;
 
   constructor(rutaArchivo: string) {
     this.rutaArchivo = rutaArchivo;
-  }
+  } 
 
-  async guardar(envio: Envio): Promise<EnvioGuardado> {
-    let envios: EnvioGuardado[] = [];
-
-    try {
-      const contenido = await readFile(this.rutaArchivo, 'utf-8');
-      envios = JSON.parse(contenido) as EnvioGuardado[];
-    } catch {
-      envios = [];
+    async guardar(envio: Envio): Promise<EnvioGuardado> {
+        const envios = await this.leerTodos();
+        const guardado: EnvioGuardado = {
+            id: envios.length + 1,
+            remitente: envio.remitente,
+            destinatario: envio.destinatario,
+            direccionDestino: envio.direccionDestino,
+            pesoKg: envio.pesoKg,
+            estado: envio.estado,
+    };
+    envios.push(guardado);
+    await writeFile(this.rutaArchivo, JSON.stringify(envios, null, 2));
+    return guardado;
     }
 
-    const guardado: EnvioGuardado = {
-      id: envios.length + 1,
-      ...envio.datos,
-      estado: envio.estado,
-    };
-
-    envios.push(guardado);
-    await writeFile(this.rutaArchivo, JSON.stringify(envios, null, 2), 'utf-8');
-
-    return guardado;
-  }
-}
+    async leerTodos(): Promise<EnvioGuardado[]> {
+        try {
+            const contenido = await readFile(this.rutaArchivo, 'utf-8');
+            return JSON.parse(contenido) as EnvioGuardado[];
+        } catch {
+            return [];}}}

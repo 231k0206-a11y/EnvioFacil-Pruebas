@@ -1,5 +1,3 @@
-export type EstadoEnvio = 'registrado' | 'en tránsito' | 'en reparto' | 'entregado';
-
 export interface DatosDeEnvio {
   remitente: string;
   destinatario: string;
@@ -7,32 +5,32 @@ export interface DatosDeEnvio {
   pesoKg: number;
 }
 
+export type EstadoEnvio = "registrado";
+
 export class Envio {
-  estado: EstadoEnvio = 'registrado';
+  readonly remitente: string;
   readonly destinatario: string;
-  readonly datos: DatosDeEnvio;
+  readonly direccionDestino: string;
+  readonly pesoKg: number;
+  readonly estado: EstadoEnvio;
 
   constructor(datos: DatosDeEnvio) {
     if (!datos.remitente || !datos.destinatario) {
-      throw new Error('Faltan datos obligatorios: remitente, destinatario');
+       throw new Error("El envío necesita remitente, destinatario.");
     }
 
     if (!datos.direccionDestino) {
-      throw new Error('Falta dirección de destino');
+      throw new Error("El envío necesita dirección de destino.");
     }
 
-    if (datos.pesoKg <= 0) {
-      throw new Error('El peso debe ser mayor que cero.');
+    if (!datos.pesoKg || datos.pesoKg <= 0) {
+      throw new Error("El dato de peso debe ser mayor a 0.");
     }
 
-    this.datos = datos;
+    this.remitente = datos.remitente;
     this.destinatario = datos.destinatario;
-  }
-
-  cambiarEstado(nuevoEstado: EstadoEnvio): void {
-    if (this.estado === 'entregado') {
-      throw new Error('Un envío entregado ya no cambia de estado');
-    }
-    this.estado = nuevoEstado;
+    this.direccionDestino = datos.direccionDestino;
+    this.pesoKg = datos.pesoKg;
+    this.estado = "registrado";
   }
 }
